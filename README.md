@@ -1,662 +1,547 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D Virtual Showroom Store</title>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Offcut</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0b0c;
+    --ink: #f1efec;
+    --mute: #8d8a86;
+    --red: #b3121b;
+  }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-    }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 
-    body {
-      font-family: 'Inter', sans-serif;
-      overflow: hidden;
-      background: #e5e2dc;
-      color: #111;
-    }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+  }
 
-    #canvas-container {
-      width: 100vw;
-      height: 100vh;
-      display: block;
-      cursor: grab;
-    }
+  body {
+    color: var(--ink);
+    font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-user-select: none;
+    user-select: none;
+  }
 
-    #canvas-container:active {
-      cursor: grabbing;
-    }
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
 
-    /* Top Brand Header */
-    .top-header {
-      position: fixed;
-      top: 24px;
-      left: 50%;
+  #art {
+    position: absolute;
+    width: 1500px;
+    height: 1000px;
+    transform-origin: 0 0;
+    background: radial-gradient(ellipse 70% 55% at 50% 40%, #18181a 0%, var(--bg) 100%);
+  }
+
+  .ui {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .pill {
+    height: 34px;
+    padding: 0 20px;
+    border: 1px solid rgba(241, 239, 236, .6);
+    border-radius: 40px;
+    display: inline-grid;
+    place-items: center;
+    transition: background .25s, color .25s;
+  }
+
+  .pill:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  /* Header */
+  #about {
+    position: absolute;
+    left: 46px;
+    top: 46px;
+  }
+
+  #logo {
+    position: absolute;
+    left: 50%;
+    top: 26px;
+    transform: translateX(-50%);
+    font-family: "UnifrakturMaguntia", serif;
+    font-weight: 400;
+    font-size: 64px;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+  }
+
+  #contact {
+    position: absolute;
+    right: 46px;
+    top: 46px;
+  }
+
+  /* Rail */
+  #rail {
+    position: absolute;
+    left: 150px;
+    right: 150px;
+    top: 254px;
+    height: 12px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #fafafa 0%, #b9bcc1 28%, #5d6066 55%, #a9adb3 78%, #e6e7e9 100%);
+    box-shadow: 0 10px 18px rgba(0, 0, 0, .45);
+  }
+
+  #rail::before,
+  #rail::after {
+    content: "";
+    position: absolute;
+    width: 16px;
+    height: 30px;
+    border-radius: 5px;
+    top: -9px;
+    background: linear-gradient(90deg, #8d9096, #f3f3f4 45%, #7a7d83);
+  }
+
+  #rail::before {
+    left: -14px;
+  }
+
+  #rail::after {
+    right: -14px;
+  }
+
+  /* Rack & Garments */
+  #rack {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1500px;
+    height: 1000px;
+  }
+
+  .g {
+    position: absolute;
+    top: 236px;
+    width: 289px;
+    height: 300px;
+    margin-left: -144.5px;
+    perspective: 900px;
+    cursor: pointer;
+    transition: left .75s cubic-bezier(.2, .8, .2, 1);
+  }
+
+  .g i {
+    position: absolute;
+    inset: 0;
+    background-repeat: no-repeat;
+    transform-origin: 50% 4%;
+    transform: rotateY(-74deg);
+    filter: brightness(.82) drop-shadow(0 18px 18px rgba(0, 0, 0, .5));
+    transition: transform .75s cubic-bezier(.2, .8, .2, 1), filter .75s;
+  }
+
+  .g.face i {
+    transform: rotateY(0deg);
+    filter: brightness(1) drop-shadow(0 22px 26px rgba(0, 0, 0, .55));
+  }
+
+  /* Caption */
+  #cap {
+    position: absolute;
+    top: 552px;
+    transform: translateX(-50%);
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mute);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: left .75s cubic-bezier(.2, .8, .2, 1), opacity .35s;
+  }
+
+  #cap.on {
+    opacity: 1;
+  }
+
+  #cap b {
+    display: block;
+    color: var(--ink);
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  /* Bottom Pill */
+  #avail {
+    position: absolute;
+    left: 50%;
+    top: 790px;
+    transform: translateX(-50%);
+  }
+
+  /* Marquee Band */
+  #band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 46px;
+    background: var(--red);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+
+  #band div {
+    display: flex;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    animation: marquee 22s linear infinite;
+  }
+
+  #band span {
+    padding-right: 22px;
+  }
+
+  @keyframes marquee {
+    to {
       transform: translateX(-50%);
-      text-align: center;
-      z-index: 10;
-      pointer-events: none;
     }
+  }
 
-    .brand-logo {
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
+  /* Detail Layer */
+  #det {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
 
-    .brand-sub {
-      font-size: 9px;
-      letter-spacing: 4px;
-      color: #666;
-      margin-top: 2px;
-      text-transform: uppercase;
-    }
+  body.open #det {
+    pointer-events: auto;
+  }
 
-    /* Product Hover Label */
-    .hover-label {
-      position: fixed;
-      bottom: 115px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 13px;
-      font-weight: 500;
-      color: #333;
-      background: rgba(255, 255, 255, 0.75);
-      backdrop-filter: blur(8px);
-      padding: 6px 16px;
-      border-radius: 20px;
-      opacity: 0;
-      transition: opacity 0.25s ease;
-      pointer-events: none;
-      z-index: 10;
-    }
+  #det .hit {
+    position: absolute;
+    inset: 0;
+  }
 
-    .hover-label.visible {
-      opacity: 1;
-    }
+  #big2,
+  #big {
+    position: absolute;
+    left: 50%;
+    top: 244px;
+    width: 473px;
+    height: 492px;
+    margin-left: -236.5px;
+    background-repeat: no-repeat;
+    opacity: 0;
+  }
 
-    /* Bottom Floating Dock */
-    .bottom-dock {
-      position: fixed;
-      bottom: 28px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(14px);
-      padding: 6px;
-      border-radius: 999px;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.6);
-      z-index: 20;
-    }
+  #big2 {
+    pointer-events: none;
+  }
 
-    .nav-btn {
-      border: none;
-      background: transparent;
-      padding: 9px 18px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 500;
-      color: #444;
-      cursor: pointer;
-      transition: all 0.25s ease;
-    }
+  #big {
+    transform-origin: 50% 4%;
+    filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .6));
+  }
 
-    .nav-btn:hover {
-      color: #000;
-      background: rgba(0, 0, 0, 0.05);
-    }
+  .arr {
+    position: absolute;
+    top: 452px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid rgba(241, 239, 236, .5);
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    transition: opacity .4s .25s, background .2s, color .2s;
+  }
 
-    .nav-btn.active {
-      background: #111;
-      color: #fff;
-      font-weight: 600;
-    }
+  #prev {
+    left: calc(50% - 300px);
+  }
 
-    .info-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: 1px solid #ddd;
-      background: #fff;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      margin-left: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+  #next {
+    left: calc(50% + 254px);
+  }
 
-    /* Cart Badge */
-    .cart-pill {
-      position: fixed;
-      top: 24px;
-      right: 28px;
-      background: #111;
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      z-index: 20;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.12);
-    }
+  .arr:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
 
-    /* Product Detail Side Card (Matches Video End Screen) */
-    .product-modal {
-      position: fixed;
-      top: 50%;
-      right: -420px;
-      transform: translateY(-50%);
-      width: 350px;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(16px);
-      border-radius: 20px;
-      padding: 28px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.14);
-      transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-      z-index: 30;
-    }
+  #info {
+    position: absolute;
+    left: 50%;
+    top: 770px;
+    transform: translateX(-50%);
+    text-align: center;
+    opacity: 0;
+    transition: opacity .5s .25s;
+  }
 
-    .product-modal.open {
-      right: 36px;
-    }
+  #num {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    color: var(--mute);
+  }
 
-    .close-modal {
-      position: absolute;
-      top: 18px;
-      right: 18px;
-      background: #f2f2f2;
-      border: none;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      font-size: 16px;
-      cursor: pointer;
-    }
+  #name {
+    font-family: "Instrument Serif", serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 40px;
+    line-height: 1.15;
+    color: var(--ink);
+    margin: 8px 0 6px;
+  }
 
-    .modal-cat {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: #888;
-      margin-bottom: 6px;
-    }
+  #price {
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: var(--mute);
+    margin-bottom: 18px;
+  }
 
-    .modal-title {
-      font-size: 20px;
-      font-weight: 700;
-      line-height: 1.3;
-      margin-bottom: 10px;
-    }
+  #close {
+    position: absolute;
+    right: 46px;
+    top: 46px;
+    opacity: 0;
+    transition: opacity .4s .25s;
+  }
 
-    .modal-price {
-      font-size: 18px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
+  body.open #info,
+  body.open .arr,
+  body.open #close {
+    opacity: 1;
+  }
 
-    .modal-color {
-      font-size: 12px;
-      color: #666;
-      margin-bottom: 20px;
-    }
+  body.open #det button {
+    pointer-events: auto;
+  }
 
-    .size-header {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: #666;
-      margin-bottom: 10px;
-    }
+  /* Open Wash-Out States */
+  .dim {
+    transition: opacity .7s cubic-bezier(.2, .8, .2, 1), filter .7s;
+  }
 
-    .size-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 22px;
-    }
+  body.open .dim {
+    opacity: .12;
+    filter: blur(2px);
+  }
 
-    .size-box {
-      padding: 10px 0;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      background: #fff;
-      transition: all 0.2s;
-    }
-
-    .size-box:hover {
-      border-color: #111;
-    }
-
-    .size-box.selected {
-      background: #111;
-      color: #fff;
-      border-color: #111;
-      font-weight: 600;
-    }
-
-    .add-cart-btn {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 999px;
-      background: #111;
-      color: #fff;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.3s ease;
-    }
-
-    .add-cart-btn.added {
-      background: #2e9e5b;
-    }
-
-    .hint-text {
-      position: fixed;
-      bottom: 82px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 11px;
-      color: #777;
-      pointer-events: none;
-    }
-  </style>
+  body.open .dimmer {
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>
 </head>
 <body>
-
-  <!-- Top Branding -->
-  <div class="top-header">
-    <div class="brand-logo">BRAND STUDIO ✓</div>
-    <div class="brand-sub">Virtual Store</div>
-  </div>
-
-  <!-- Cart Counter -->
-  <div class="cart-pill" id="cart-btn">Cart (<span id="cart-count">0</span>)</div>
-
-  <!-- 3D Viewport -->
-  <div id="canvas-container"></div>
-
-  <!-- Hover Product Name -->
-  <div class="hover-label" id="hover-label"></div>
-  <div class="hint-text" id="hint-text">Drag to look around • Click any item or use menu below</div>
-
-  <!-- Bottom Floating Navigation -->
-  <div class="bottom-dock">
-    <button class="nav-btn active" data-view="store">Store</button>
-    <button class="nav-btn" data-view="clothing">Clothing</button>
-    <button class="nav-btn" data-view="caps">Caps</button>
-    <button class="nav-btn" data-view="bags">Bags</button>
-    <button class="nav-btn" data-view="shoes">Shoes</button>
-    <button class="info-btn" title="Drag mouse to rotate room, scroll or drag items in Clothing view">i</button>
-  </div>
-
-  <!-- Product Detail Modal -->
-  <div class="product-modal" id="product-modal">
-    <button class="close-modal" id="close-modal">×</button>
-    <div class="modal-cat" id="m-cat">Clothing</div>
-    <div class="modal-title" id="m-title">Tech Fleece Windrunner Jacket</div>
-    <div class="modal-price" id="m-price">₹8,295</div>
-    <div class="modal-color" id="m-color">Tough Red / Black</div>
-
-    <div class="size-header">
-      <span>Select size</span>
-      <span>Men's</span>
+  <div id="art">
+    <div id="about" class="ui dim">About</div>
+    <div id="logo" class="dim">Offcut</div>
+    <div id="contact" class="ui dim dimmer">Contact</div>
+    <div id="rail" class="dim"></div>
+    <div id="rack" class="dim"></div>
+    <div id="cap" class="dimmer"><b></b><span></span></div>
+    <button id="avail" class="pill ui dim dimmer">See availability</button>
+    <div id="band" class="dimmer"><div></div></div>
+    <div id="det">
+      <div class="hit"></div>
+      <div id="big2"></div>
+      <div id="big"></div>
+      <button id="prev" class="arr" aria-label="Previous">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+      </button>
+      <button id="next" class="arr" aria-label="Next">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+      <div id="info">
+        <div id="num"></div>
+        <div id="name"></div>
+        <div id="price"></div>
+        <button class="pill ui">See availability</button>
+      </div>
+      <button id="close" class="ui">Close</button>
     </div>
-    <div class="size-grid" id="size-grid">
-      <div class="size-box">XS</div>
-      <div class="size-box">S</div>
-      <div class="size-box">M</div>
-      <div class="size-box">L</div>
-      <div class="size-box selected">XL</div>
-      <div class="size-box">XXL</div>
-    </div>
-
-    <button class="add-cart-btn" id="add-cart-btn">Add to Cart</button>
   </div>
 
-  <!-- Three.js & OrbitControls via CDN -->
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-      }
+<script>
+  const SHEET = "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261107_130252_7b1b8485-d5c5-440c-8921-f5ae01054c6a.png&w=2048&q=90";
+  const SW = 2048, SH = 1360, CW = 409.6, CH = 530, PAD = 50, BW = CW + 2 * PAD;
+  const ROWY = [80, 700];
+
+  const PRODUCTS = [
+    { name: "Winged Skull Tee", price: "€48" },
+    { name: "Heavy Blank Tee — Black", price: "€38" },
+    { name: "Heavy Blank Tee — White", price: "€38" },
+    { name: "Offcut Longsleeve", price: "€55" },
+    { name: "Rose & Chain Tee", price: "€52" },
+    { name: "Varsity Jacket", price: "€240" },
+    { name: "No Restocks Longsleeve", price: "€58" },
+    { name: "Arch Logo Hoodie", price: "€95" },
+    { name: "Barbed Heart Tee", price: "€48" },
+    { name: "Black Zip Hoodie", price: "€98" }
+  ];
+
+  const POLYS = [
+    "polygon(52.98% 2.08%,51.41% 3.96%,51.81% 3.96%,52.98% 2.45%,55.34% 2.45%,56.12% 3.21%,56.12% 5.47%,54.55% 7.17%,54.36% 9.25%,51.61% 10.38%,47.88% 15.09%,45.92% 16.60%,44.74% 16.60%,31.20% 23.40%,29.24% 25.28%,25.51% 30.94%,14.13% 53.58%,25.51% 60.19%,28.85% 61.70%,28.26% 82.45%,28.65% 96.79%,45.33% 96.79%,49.25% 96.42%,52.00% 95.66%,56.51% 95.66%,62.60% 96.79%,79.47% 96.79%,80.06% 90.38%,79.87% 61.89%,94.39% 53.77%,83.99% 32.08%,79.47% 24.72%,75.94% 22.26%,64.76% 16.79%,63.58% 16.79%,60.24% 13.96%,59.26% 12.08%,57.50% 10.19%,54.95% 9.25%,54.95% 7.17%,56.71% 5.09%,56.71% 3.58%,55.14% 1.89%)",
+    "polygon(53.85% 1.89%,52.47% 2.83%,51.88% 3.96%,52.28% 3.96%,53.45% 2.45%,55.61% 2.45%,56.59% 3.58%,56.59% 5.28%,54.83% 7.17%,54.83% 9.25%,52.47% 10.00%,50.90% 11.51%,49.14% 14.34%,46.39% 16.60%,45.41% 16.60%,35.60% 21.51%,30.89% 24.53%,26.77% 31.13%,26.37% 32.64%,21.86% 41.32%,15.97% 54.34%,24.80% 59.81%,29.51% 62.08%,28.53% 86.23%,28.53% 94.91%,28.92% 96.79%,44.62% 96.79%,48.55% 96.42%,52.28% 95.47%,57.77% 95.47%,60.32% 96.23%,64.05% 96.60%,80.73% 96.79%,80.93% 71.51%,80.53% 62.08%,93.88% 54.53%,93.88% 53.96%,92.90% 52.64%,92.90% 51.13%,83.87% 32.08%,79.55% 24.72%,75.63% 21.89%,71.11% 20.00%,64.84% 16.60%,63.85% 16.60%,61.89% 15.28%,58.16% 10.38%,55.22% 9.25%,55.22% 7.55%,56.79% 5.66%,57.18% 3.77%,55.81% 2.08%)",
+    "polygon(49.61% 1.89%,48.43% 2.45%,47.45% 3.96%,47.84% 3.96%,49.02% 2.45%,51.18% 2.45%,52.16% 3.40%,52.16% 5.28%,50.59% 6.98%,50.39% 9.25%,47.65% 10.38%,46.27% 11.70%,44.31% 14.72%,42.15% 16.42%,40.78% 16.60%,30.57% 21.70%,26.45% 24.53%,22.33% 31.32%,12.52% 52.08%,13.70% 54.53%,25.67% 61.51%,24.69% 86.79%,24.69% 95.28%,25.08% 96.79%,32.34% 96.42%,42.35% 96.60%,47.25% 95.85%,51.57% 95.85%,56.08% 96.60%,67.66% 96.42%,75.71% 96.79%,76.10% 96.42%,76.30% 83.21%,75.31% 61.51%,89.44% 53.77%,89.64% 53.21%,87.68% 49.81%,79.24% 31.70%,75.12% 24.91%,71.39% 22.08%,58.24% 15.85%,56.48% 14.15%,53.73% 10.38%,50.98% 9.25%,50.98% 7.17%,52.55% 5.47%,52.75% 3.58%,51.77% 2.26%)",
+    "polygon(46.35% 1.89%,45.17% 2.45%,44.19% 3.96%,46.15% 2.26%,47.72% 2.26%,49.10% 3.58%,49.10% 5.09%,47.33% 7.17%,47.14% 9.25%,44.00% 10.75%,41.64% 14.34%,38.70% 16.79%,37.72% 16.79%,25.16% 23.21%,23.00% 25.28%,20.25% 30.75%,15.15% 48.87%,10.24% 71.70%,8.48% 83.58%,8.28% 89.25%,8.87% 91.13%,8.48% 96.23%,16.13% 97.92%,17.11% 97.74%,18.49% 92.83%,19.47% 91.70%,20.45% 89.25%,22.21% 89.06%,22.41% 96.04%,23.00% 96.98%,39.87% 96.60%,44.98% 95.47%,47.14% 95.47%,51.84% 96.42%,61.07% 96.23%,71.86% 96.98%,72.25% 96.79%,72.45% 90.38%,72.84% 90.00%,74.61% 90.19%,76.18% 93.21%,77.55% 97.92%,85.60% 96.79%,85.60% 91.51%,86.19% 90.57%,86.19% 84.53%,84.81% 73.21%,82.06% 58.68%,79.12% 46.04%,75.39% 32.45%,72.65% 26.23%,71.08% 24.15%,57.34% 16.79%,55.97% 16.60%,53.22% 14.15%,51.65% 11.51%,50.47% 10.38%,47.72% 9.25%,47.72% 7.17%,49.49% 5.09%,49.49% 3.58%,48.12% 2.08%)",
+    "polygon(45.25% 1.89%,43.29% 3.96%,43.88% 3.96%,45.05% 2.45%,47.21% 2.45%,48.19% 3.40%,48.19% 5.09%,46.43% 7.36%,46.43% 9.25%,43.88% 10.19%,42.31% 11.70%,40.93% 13.96%,38.19% 16.42%,36.81% 16.60%,24.25% 22.83%,21.70% 24.91%,16.21% 34.15%,6.59% 54.15%,21.31% 62.26%,20.72% 80.94%,20.92% 96.79%,39.76% 96.79%,44.66% 96.42%,72.14% 96.79%,72.53% 96.42%,72.53% 76.23%,71.94% 62.26%,79.40% 58.49%,86.07% 54.15%,75.67% 32.08%,71.35% 24.91%,67.03% 21.89%,61.54% 19.43%,59.18% 17.92%,56.63% 16.79%,55.65% 16.79%,53.69% 15.47%,49.96% 10.57%,47.02% 9.25%,47.02% 7.17%,48.39% 5.66%,48.78% 3.77%,47.41% 2.08%)",
+    "polygon(52.39% 1.70%,50.43% 3.77%,52.20% 2.26%,54.55% 2.26%,55.53% 3.40%,55.53% 4.91%,53.57% 7.17%,53.57% 9.43%,50.63% 10.57%,47.68% 14.34%,46.31% 14.53%,42.78% 17.74%,41.60% 17.92%,29.24% 24.53%,27.08% 26.60%,24.92% 29.81%,22.17% 37.55%,19.23% 47.92%,15.70% 65.85%,14.72% 76.23%,14.52% 84.72%,15.11% 90.38%,16.68% 92.26%,17.07% 93.40%,17.07% 97.74%,17.66% 98.30%,20.02% 98.68%,25.12% 98.68%,25.71% 98.11%,26.10% 93.40%,27.86% 90.94%,28.45% 88.30%,30.02% 88.30%,30.42% 88.68%,30.61% 92.83%,31.40% 93.58%,60.44% 93.96%,63.19% 93.58%,75.16% 93.77%,75.94% 93.02%,76.33% 88.49%,78.30% 88.30%,78.89% 90.94%,80.85% 93.58%,81.44% 98.30%,82.03% 98.87%,89.29% 98.49%,90.07% 97.92%,90.07% 93.21%,91.84% 90.75%,92.03% 78.49%,90.66% 63.58%,87.91% 49.06%,83.40% 32.83%,81.44% 28.49%,78.10% 24.72%,65.74% 17.92%,64.36% 17.55%,61.03% 14.53%,59.65% 14.34%,56.51% 10.19%,53.96% 9.25%,53.96% 7.36%,55.73% 5.28%,55.93% 3.40%,54.55% 1.89%)",
+    "polygon(53.85% 1.13%,52.47% 2.08%,51.88% 3.21%,52.28% 3.21%,53.45% 1.70%,55.61% 1.70%,56.59% 2.64%,56.59% 4.34%,54.83% 6.42%,54.83% 8.30%,51.88% 9.43%,48.74% 13.58%,46.39% 15.47%,45.41% 15.47%,34.22% 20.94%,30.49% 23.21%,28.73% 25.28%,26.18% 31.13%,24.02% 37.74%,22.45% 44.53%,19.31% 63.77%,18.33% 75.66%,18.13% 86.42%,18.72% 91.51%,19.70% 93.21%,19.51% 97.55%,20.88% 98.30%,27.35% 98.87%,28.34% 94.34%,30.10% 94.15%,30.69% 95.85%,30.69% 97.92%,31.28% 98.30%,48.16% 97.92%,51.10% 97.17%,55.22% 97.17%,57.57% 97.92%,65.82% 97.74%,77.79% 98.30%,78.18% 94.72%,79.95% 94.53%,81.12% 98.87%,85.83% 98.68%,88.58% 98.11%,88.78% 93.21%,89.56% 91.89%,90.15% 87.17%,90.15% 79.81%,89.36% 68.11%,86.42% 45.85%,82.69% 30.19%,80.53% 25.28%,78.77% 23.21%,65.03% 15.85%,63.27% 15.47%,61.11% 13.58%,58.16% 9.43%,55.22% 8.30%,55.22% 6.60%,56.99% 4.34%,56.99% 2.64%,55.81% 1.32%)",
+    "polygon(48.82% 2.08%,47.06% 3.96%,48.82% 2.45%,50.78% 2.45%,51.96% 3.40%,51.96% 5.47%,50.20% 7.36%,50.20% 9.43%,47.84% 10.38%,41.37% 10.75%,34.50% 12.26%,33.52% 13.21%,33.12% 15.47%,30.57% 20.94%,30.57% 22.26%,25.27% 25.66%,23.70% 27.92%,21.55% 32.83%,16.44% 48.49%,12.32% 68.49%,11.15% 78.11%,10.75% 85.28%,11.34% 90.94%,12.52% 92.45%,12.13% 97.55%,20.37% 99.25%,20.96% 98.68%,22.14% 94.15%,23.70% 92.83%,24.29% 91.70%,25.86% 91.70%,27.04% 93.96%,27.83% 98.11%,34.30% 97.17%,46.08% 96.23%,57.85% 96.42%,72.37% 98.11%,74.14% 92.08%,74.53% 91.70%,76.10% 91.70%,76.69% 93.02%,78.45% 94.91%,79.83% 99.25%,87.68% 98.11%,88.27% 97.74%,87.87% 92.45%,89.05% 91.13%,89.44% 88.11%,89.44% 81.70%,88.66% 73.21%,87.28% 63.96%,83.95% 48.68%,79.24% 33.21%,76.69% 27.92%,74.92% 25.47%,69.62% 22.08%,69.62% 20.75%,67.27% 15.66%,66.68% 13.21%,65.31% 12.08%,62.56% 11.32%,52.94% 10.38%,50.78% 9.62%,50.59% 7.36%,52.16% 5.85%,52.55% 3.77%,52.35% 3.21%,50.59% 1.89%)",
+    "polygon(45.96% 1.32%,44.00% 3.02%,44.19% 3.40%,45.96% 1.70%,47.53% 1.70%,48.90% 2.83%,48.90% 4.53%,47.14% 6.42%,46.94% 8.68%,44.00% 9.81%,41.64% 13.21%,38.70% 15.85%,37.32% 16.04%,23.98% 22.64%,21.62% 24.72%,17.90% 30.75%,7.30% 51.70%,21.62% 59.62%,20.84% 75.09%,21.04% 98.87%,33.59% 98.68%,38.50% 99.25%,44.39% 98.30%,50.08% 98.30%,53.61% 99.06%,62.64% 98.68%,72.84% 99.06%,73.23% 98.87%,73.63% 88.68%,73.04% 60.00%,86.77% 52.26%,86.77% 51.70%,76.77% 31.51%,73.04% 25.28%,69.90% 22.45%,57.14% 16.04%,55.97% 16.04%,53.22% 13.77%,50.47% 9.81%,47.53% 8.68%,47.53% 6.42%,49.10% 4.91%,49.49% 3.40%,48.12% 1.51%,46.94% 1.13%)",
+    "polygon(45.25% 1.51%,43.29% 3.21%,43.49% 3.58%,45.25% 1.89%,47.02% 1.89%,48.19% 3.02%,48.19% 4.91%,46.43% 6.79%,46.43% 9.06%,43.29% 10.38%,34.46% 11.13%,29.75% 12.26%,28.57% 13.77%,28.18% 15.85%,25.63% 20.94%,25.63% 22.26%,20.13% 25.85%,16.60% 32.64%,13.27% 43.40%,10.32% 55.47%,7.18% 73.77%,6.59% 79.81%,6.59% 87.36%,7.18% 91.13%,8.56% 92.64%,8.36% 97.55%,8.75% 98.11%,16.60% 98.87%,17.97% 93.40%,19.15% 92.45%,19.94% 90.75%,21.70% 90.94%,22.88% 96.98%,23.47% 97.36%,35.44% 96.23%,45.45% 96.42%,46.04% 98.11%,46.62% 97.92%,46.62% 96.60%,47.41% 96.23%,56.44% 96.23%,69.00% 97.36%,69.58% 96.60%,70.57% 91.13%,72.33% 90.94%,73.31% 92.83%,74.29% 93.58%,75.86% 99.06%,83.32% 98.30%,83.71% 97.92%,83.71% 92.83%,84.89% 91.51%,85.48% 88.87%,85.68% 81.13%,85.09% 72.83%,82.34% 55.66%,79.20% 42.45%,76.06% 32.26%,72.72% 25.85%,67.43% 22.26%,67.43% 20.94%,66.05% 18.87%,64.29% 13.02%,61.73% 11.70%,56.83% 10.94%,50.35% 10.57%,48.98% 9.62%,47.02% 9.25%,46.82% 6.98%,48.59% 5.09%,48.78% 3.21%,47.21% 1.51%)"
+  ];
+
+  const art = document.getElementById("art");
+  const rack = document.getElementById("rack");
+  const cap = document.getElementById("cap");
+  const capName = cap.querySelector("b");
+  const capPrice = cap.querySelector("span");
+  const det = document.getElementById("det");
+  const hit = det.querySelector(".hit");
+  const big = document.getElementById("big");
+  const big2 = document.getElementById("big2");
+  const numEl = document.getElementById("num");
+  const nameEl = document.getElementById("name");
+  const priceEl = document.getElementById("price");
+  const prevBtn = document.getElementById("prev");
+  const nextBtn = document.getElementById("next");
+  const closeBtn = document.getElementById("close");
+
+  function fit() {
+    const k = Math.min(window.innerWidth / 1500, window.innerHeight / 1000);
+    art.style.transform = `scale(${k})`;
+    art.style.left = `${(window.innerWidth - 1500 * k) / 2}px`;
+    art.style.top = `${(window.innerHeight - 1000 * k) / 2}px`;
+  }
+  fit();
+  window.addEventListener("resize", fit);
+
+  // Build marquee
+  const bandTrack = document.querySelector("#band div");
+  const bandSeq = ["OFFCUT", "\u2022", "LIMITED RUN", "\u2022", "NO RESTOCKS", "\u2022"];
+  for (let r = 0; r < 16; r++) {
+    for (const txt of bandSeq) {
+      const s = document.createElement("span");
+      s.textContent = txt;
+      bandTrack.appendChild(s);
     }
-  </script>
+  }
 
-  <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+  // Paint garment k into element el
+  function paint(el, k) {
+    const ew = el.offsetWidth;
+    const eh = el.offsetHeight;
+    const col = k % 5;
+    const row = Math.floor(k / 5);
+    const xBox = col * CW - PAD;
+    const yBox = ROWY[row];
+    const sx = ew / BW;
+    const sy = eh / CH;
 
-    // 1. SCENE, CAMERA & RENDERER SETUP
-    const container = document.getElementById('canvas-container');
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xeae6df);
-    scene.fog = new THREE.Fog(0xeae6df, 18, 45);
+    el.style.backgroundImage = `url("${SHEET}")`;
+    el.style.backgroundSize = `${(SW / BW) * ew}px ${(SH / CH) * eh}px`;
+    el.style.backgroundPosition = `${-xBox * sx}px ${-yBox * sy}px`;
+    el.style.clipPath = POLYS[k];
+  }
 
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 2.2, 8.5);
+  const N = PRODUCTS.length;
+  const SLOT = 108;
+  const OPEN = 86;
+  const CX = 750;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    container.appendChild(renderer.domElement);
+  let hov = -1;
+  let open = -1;
+  let closeTimer = null;
+  const G = [];
 
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
-    controls.maxPolarAngle = Math.PI / 2 - 0.05;
-    controls.minPolarAngle = Math.PI / 4;
-    controls.minDistance = 3;
-    controls.maxDistance = 12;
-    controls.target.set(0, 2.0, 0);
+  for (let k = 0; k < N; k++) {
+    const g = document.createElement("div");
+    g.className = "g";
+    const img = document.createElement("i");
+    g.appendChild(img);
+    rack.appendChild(g);
+    paint(img, k);
+    G.push(g);
 
-    // 2. SHOWROOM LIGHTING
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
-    scene.add(ambientLight);
-
-    const dirLight = new THREE.DirectionalLight(0xfffdf8, 0.9);
-    dirLight.position.set(4, 10, 6);
-    dirLight.castShadow = true;
-    dirLight.shadow.mapSize.width = 2048;
-    dirLight.shadow.mapSize.height = 2048;
-    scene.add(dirLight);
-
-    const fillLight = new THREE.DirectionalLight(0xeef4ff, 0.4);
-    fillLight.position.set(-6, 5, -4);
-    scene.add(fillLight);
-
-    // 3. SHOWROOM ARCHITECTURE (Walls & Floor)
-    const floorMat = new THREE.MeshStandardMaterial({ color: 0xd8d2c7, roughness: 0.75 });
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), floorMat);
-    floor.rotation.x = -Math.PI / 2;
-    floor.receiveShadow = true;
-    scene.add(floor);
-
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0xf4f2ed, roughness: 0.9 });
-    
-    // Back Wall (Clothing)
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(22, 9, 0.4), wallMat);
-    backWall.position.set(0, 4.5, -6);
-    backWall.receiveShadow = true;
-    scene.add(backWall);
-
-    // Right Wall (Shoes)
-    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 9, 22), wallMat);
-    rightWall.position.set(11, 4.5, 0);
-    rightWall.receiveShadow = true;
-    scene.add(rightWall);
-
-    // Left Wall (Caps)
-    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 9, 22), wallMat);
-    leftWall.position.set(-11, 4.5, 0);
-    leftWall.receiveShadow = true;
-    scene.add(leftWall);
-
-    // Front Wall (Bags)
-    const frontWall = new THREE.Mesh(new THREE.BoxGeometry(22, 9, 0.4), wallMat);
-    frontWall.position.set(0, 4.5, 11);
-    frontWall.receiveShadow = true;
-    scene.add(frontWall);
-
-    // Helper: Create Wall Signage Texture
-    function createSignTexture(title, subtitle = '') {
-      const canvas = document.createElement('canvas');
-      canvas.width = 1024;
-      canvas.height = 256;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#111111';
-      ctx.font = '900 110px Inter, Arial, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(title, 512, 145);
-      if (subtitle) {
-        ctx.font = '500 32px Inter, Arial, sans-serif';
-        ctx.fillStyle = '#666666';
-        ctx.fillText(subtitle, 512, 200);
-      }
-      const tex = new THREE.CanvasTexture(canvas);
-      return tex;
-    }
-
-    const mainSign = new THREE.Mesh(
-      new THREE.PlaneGeometry(5, 1.25),
-      new THREE.MeshBasicMaterial({ map: createSignTexture('SHOWROOM'), transparent: true })
-    );
-    mainSign.position.set(0, 4.6, -5.78);
-    scene.add(mainSign);
-
-    // 4. INTERACTIVE PRODUCTS DATA & BUILDERS
-    const interactableObjects = [];
-    const clothingGroup = new THREE.Group();
-    scene.add(clothingGroup);
-
-    // Clothing Rack Bar
-    const rackBar = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.035, 0.035, 10.5, 16),
-      new THREE.MeshStandardMaterial({ color: 0x222222, metalness: 0.8, roughness: 0.2 })
-    );
-    rackBar.rotation.z = Math.PI / 2;
-    rackBar.position.set(0, 3.35, -5.2);
-    scene.add(rackBar);
-
-    const jackets = [
-      { name: 'Tech Fleece Windrunner Jacket', price: '₹8,295', colorName: 'Tough Red / Black', color: 0xd92626, accent: 0x1a1a1a },
-      { name: 'Dri-FIT ADV Running Top', price: '₹4,495', colorName: 'Volt Neon Green', color: 0x5ce619, accent: 0x4bc412 },
-      { name: 'Solo Fleece Crew-Neck', price: '₹5,695', colorName: 'Deep Royal Blue', color: 0x1d3fa3, accent: 0x163182 },
-      { name: 'ACG Lava Flow Down Jacket', price: '₹12,995', colorName: 'Safety Orange', color: 0xff5500, accent: 0xe04800 },
-      { name: 'Club Pullover Fleece Hoodie', price: '₹4,995', colorName: 'Glacier Ice Blue', color: 0xb5d3e7, accent: 0x9ec0d6 },
-      { name: 'Club Corduroy Coaches Jacket', price: '₹7,495', colorName: 'Cacao Wow Brown', color: 0x8c5230, accent: 0x734124 },
-      { name: 'Windrunner Lined Jacket', price: '₹6,895', colorName: 'Black / Cyber Volt', color: 0x222222, accent: 0xc8f524 },
-      { name: 'Sportswear 1/2-Zip Fleece', price: '₹5,995', colorName: 'Fir Forest Green', color: 0x3b6e4c, accent: 0x2d573b }
-    ];
-
-    jackets.forEach((item, idx) => {
-      const garment = new THREE.Group();
-      const spacing = 1.15;
-      const startX = -((jackets.length - 1) * spacing) / 2;
-      garment.position.set(startX + idx * spacing, 2.35, -5.2);
-
-      // Hanger Hook
-      const hook = new THREE.Mesh(
-        new THREE.TorusGeometry(0.08, 0.015, 8, 16, Math.PI),
-        new THREE.MeshStandardMaterial({ color: 0x444444, metalness: 0.7 })
-      );
-      hook.position.y = 0.96;
-      garment.add(hook);
-
-      // Torso
-      const torsoMat = new THREE.MeshStandardMaterial({ color: item.color, roughness: 0.75 });
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.76, 1.15, 0.24), torsoMat);
-      torso.position.y = 0.25;
-      torso.castShadow = true;
-      garment.add(torso);
-
-      // Lower Color-Block Accent
-      const lower = new THREE.Mesh(
-        new THREE.BoxGeometry(0.77, 0.45, 0.25),
-        new THREE.MeshStandardMaterial({ color: item.accent, roughness: 0.8 })
-      );
-      lower.position.y = -0.1;
-      garment.add(lower);
-
-      // Hood / Collar
-      const hood = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12), torsoMat);
-      hood.position.set(0, 0.85, -0.04);
-      garment.add(hood);
-
-      // Left & Right Sleeves
-      const sleeveGeo = new THREE.BoxGeometry(0.2, 1.0, 0.2);
-      const leftSleeve = new THREE.Mesh(sleeveGeo, torsoMat);
-      leftSleeve.position.set(-0.46, 0.26, 0);
-      leftSleeve.rotation.z = 0.08;
-      leftSleeve.castShadow = true;
-      garment.add(leftSleeve);
-
-      const rightSleeve = new THREE.Mesh(sleeveGeo, torsoMat);
-      rightSleeve.position.set(0.46, 0.26, 0);
-      rightSleeve.rotation.z = -0.08;
-      rightSleeve.castShadow = true;
-      garment.add(rightSleeve);
-
-      // Attach Product Metadata to all child meshes for Raycasting
-      garment.traverse((child) => {
-        if (child.isMesh) {
-          child.userData = {
-            category: 'Clothing',
-            name: item.name,
-            price: item.price,
-            colorName: item.colorName,
-            parentGroup: garment,
-            baseZ: -5.2
-          };
-          interactableObjects.push(child);
-        }
-      });
-
-      clothingGroup.add(garment);
+    g.addEventListener("pointerenter", () => {
+      if (open >= 0) return;
+      hov = k;
+      layout();
     });
 
-    // --- SHOES SECTION (Right Wall - Wooden Display Niche) ---
-    const shoeWoodPanel = new THREE.Mesh(
-      new THREE.BoxGeometry(0.3, 4.2, 7.5),
-      new THREE.MeshStandardMaterial({ color: 0xc49456, roughness: 0.65 })
-    );
-    shoeWoodPanel.position.set(10.7, 2.5, 0);
-    scene.add(shoeWoodPanel);
+    g.addEventListener("click", () => {
+      openG(k);
+    });
+  }
 
-    const shoeColors = [0xffffff, 0xbfa382, 0x999999, 0x2255dd, 0xd4ff00, 0x556677];
-    const shoeNames = ['Air Max Pulse', 'Dunk Low Retro', 'Zoom Vomero 5', 'Air Force 1 Low', 'Pegasus 41 Volt', 'Metcon 9'];
-    let sIdx = 0;
-    for (let row = 0; row < 2; row++) {
-      const shelf = new THREE.Mesh(
-        new THREE.BoxGeometry(0.6, 0.08, 6.8),
-        new THREE.MeshStandardMaterial({ color: 0xfafafa })
-      );
-      shelf.position.set(10.45, 1.6 + row * 1.4, 0);
-      scene.add(shelf);
+  rack.addEventListener("pointerleave", () => {
+    if (open >= 0) return;
+    hov = -1;
+    layout();
+  });
 
-      for (let col = 0; col < 3; col++) {
-        const shoeGroup = new THREE.Group();
-        shoeGroup.position.set(10.4, 1.82 + row * 1.4, -2.1 + col * 2.1);
-
-        const sole = new THREE.Mesh(
-          new THREE.BoxGeometry(0.32, 0.12, 0.72),
-          new THREE.MeshStandardMaterial({ color: 0xffffff })
-        );
-        const upper = new THREE.Mesh(
-          new THREE.BoxGeometry(0.28, 0.22, 0.55),
-          new THREE.MeshStandardMaterial({ color: shoeColors[sIdx] })
-        );
-        upper.position.set(0, 0.15, -0.05);
-        shoeGroup.add(sole, upper);
-
-        const sName = shoeNames[sIdx];
-        shoeGroup.traverse((c) => {
-          if (c.isMesh) {
-            c.userData = {
-              category: 'Shoes',
-              name: sName,
-              price: '₹10,795',
-              colorName: 'Limited Edition',
-              parentGroup: shoeGroup
-            };
-            interactableObjects.push(c);
-          }
-        });
-        scene.add(shoeGroup);
-        sIdx++;
+  function layout() {
+    for (let k = 0; k < N; k++) {
+      let x = CX + (k - (N - 1) / 2) * SLOT;
+      if (hov >= 0 && k !== hov) {
+        x += Math.sign(k - hov) * OPEN;
       }
+      G[k].style.left = `${x}px`;
+      G[k].classList.toggle("face", k === hov);
     }
 
-    // --- CAPS SECTION (Left Wall - Pegboard Display) ---
-    const capBoard = new THREE.Mesh(
-      new THREE.BoxGeometry(0.25, 3.2, 6.2),
-      new THREE.MeshStandardMaterial({ color: 0xd1a46b, roughness: 0.7 })
-    );
-    capBoard.position.set(-10.75, 2.7, 0);
-    scene.add(capBoard);
+    if (hov >= 0) {
+      cap.style.left = G[hov].style.left;
+      capName.textContent = PRODUCTS[hov].name;
+      capPrice.textContent = PRODUCTS[hov].price;
+      cap.classList.add("on");
+    } else {
+      cap.classList.remove("on");
+    }
+  }
 
-    const capColors = [0x1c3d8f, 0xd62828, 0xf4f4f4, 0x8d5524, 0xe76f51, 0x2a9d8f];
-    capColors.forEach((col, i) => {
-      const row = Math.floor(i / 3);
-      const c = i % 3;
-      const cap = new THREE.Mesh(
-        new THREE.SphereGeometry(0.32, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2),
-        new THREE.MeshStandardMaterial({ color: col })
-      );
-      cap.position.set(-10.5, 2.0 + row * 1.2, -1.8 + c * 1.8);
-      cap.rotation.z = -Math.PI / 2;
-      cap.userData = {
-        category: 'Caps',
-        name: `Club Unstructured Cap #${i + 1}`,
-        price: '₹1,495',
-        colorName: 'Organic Cotton Twill',
-        parentGroup: cap
-      };
-      interactableObjects.push(cap);
-      scene.add(cap);
-    });
+  layout();
 
-    // --- BAGS SECTION (Front Wall - Cubby Shelf) ---
-    const bagShelf = new THREE.Mesh(
-      new THREE.BoxGeometry(6.5, 3.0, 0.8),
-      new THREE.MeshStandardMaterial({ color: 0xc89a63 })
-    );
-    bagShelf.position.set(0, 1.6, 10.4);
-    scene.add(bagShelf);
-
-    const bagColors = [0x1e40af, 0xff5a5f, 0xa3e635, 0xdc2626, 0xf3f4f6];
-    bagColors.forEach((col, i) => {
-      const bag = new THREE.Mesh(
-        new THREE.BoxGeometry(0.75, 0.9, 0.45),
-        new THREE.MeshStandardMaterial({ color: col })
-      );
-      bag.position.set(-2.2 + i * 1.1, 3.55, 10.4);
-      bag.userData = {
-        category: 'Bags',
-        name: `Heritage Utility Backpack #${i + 1}`,
-        price: '₹3,295',
-        colorName: 'Water-Resistant Nylon',
-        parentGroup: bag
-      };
-      interactableObjects.push(bag);
-      scene.add(bag);
-    });
-
-    // 5. CAMERA PRESET TRANSITIONS (Bottom Dock Navigation)
-    const views = {
-      store:    { pos: new THREE.Vector3(0, 2.2, 8.5),   target: new THREE.Vector3(0, 2.0, 0) },
-      clothing: { pos: new THREE.Vector3(0, 2.5, -1.1),  target: new THREE.Vector3(0, 2.45, -5.2) },
-      shoes:    { pos: new THREE.Vector3(4.2, 2.4, 0),   target: new THREE.Vector3(10.5, 2.3, 0) },
-      caps:     { pos: new THREE.Vector3(-4.2, 2.6, 0),  target: new THREE.Vector3(-10.5, 2.6, 0) },
-      bags:     { pos: new THREE.Vector3(0, 2.8, 4.0),   target: new THREE.Vector3(0, 2.5, 10.4) }
-    };
-
-    let activeView = 'store';
-    let isTransitioning = false;
-    let targetCamPos = views.store.pos.clone();
-    let targetLookAt = views.store.target.clone();
-
-    document.querySelectorAll('.nav-btn').forEach((
+  function fill(k) {
+    const idx = String(k + 1).padStart(2, "0");
+    const tot = String(N).padStart(2, "0");
+    numEl.textContent = `${idx} / ${tot}`;
+    nameEl.textContent = PRODUCTS[k].name;
+    priceEl.textContent = PRODUCTS[k].price;
+ 
